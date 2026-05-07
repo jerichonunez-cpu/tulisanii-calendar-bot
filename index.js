@@ -1,5 +1,22 @@
 require('dotenv').config();
 
+const fs = require('fs');
+
+// Recreate google-credentials.json on Render
+if (process.env.GOOGLE_CREDENTIALS_BASE64) {
+
+  const decoded = Buffer.from(
+    process.env.GOOGLE_CREDENTIALS_BASE64,
+    'base64'
+  ).toString('utf8');
+
+  fs.writeFileSync(
+    'google-credentials.json',
+    decoded
+  );
+
+}
+
 const { google } = require('googleapis');
 const { Client, GatewayIntentBits } = require('discord.js');
 
@@ -65,6 +82,9 @@ client.on('messageCreate', async (message) => {
   // Only SpawnTimerBot
   if (message.author.username !== 'SpawnTimerBot') return;
 
+  // Optional: Restrict to one channel only
+  // if (message.channel.id !== 'YOUR_CHANNEL_ID') return;
+
   // Must contain embeds
   if (message.embeds.length === 0) return;
 
@@ -89,7 +109,7 @@ client.on('messageCreate', async (message) => {
       // Only TULISANII
       if (!line.includes('TULISANII')) continue;
 
-      // Remove Discord markdown **
+      // Remove Discord markdown
       const cleanLine = line.replace(/\*\*/g, '');
 
       console.log(`PROCESSING: ${cleanLine}`);
@@ -211,7 +231,7 @@ client.on('messageCreate', async (message) => {
 
       try {
 
-        // CHECK DUPLICATES
+        // DUPLICATE CHECK
         const existingEvents = await calendar.events.list({
           calendarId: CALENDAR_ID,
           timeMin: new Date(eventDate.getTime() - 5 * 60000).toISOString(),
